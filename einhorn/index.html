@@ -750,7 +750,8 @@ function loadVoice(){
 if('speechSynthesis' in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
 function say(text, {cancel=true}={}){
   return new Promise(res=>{
-    if(!save.read || !('speechSynthesis' in window)) return res();
+    // 🔊 Ton ist Hauptschalter: bei Ton aus schweigt auch Lunas Stimme.
+    if(!save.sound || !save.read || !('speechSynthesis' in window)) return res();
     try{
       if(cancel) speechSynthesis.cancel();
       const u=new SpeechSynthesisUtterance(text);
@@ -808,7 +809,7 @@ function renderHome(){
   drawUnis();
 }
 function setHome(t){ $('homeBubble').textContent=t; }
-$('soundBtn').onclick=()=>{ save.sound=!save.sound; persist(); renderHome(); sndPop(); };
+$('soundBtn').onclick=()=>{ save.sound=!save.sound; persist(); renderHome(); if(!save.sound){ try{speechSynthesis.cancel();}catch(e){} } else { sndPop(); } };
 $('helpChip').onclick=()=>{ save.help=!save.help; persist(); renderHome(); };
 $('readChip').onclick=()=>{ save.read=!save.read; persist(); renderHome(); if(save.read) say('Ich lese dir die Aufgaben vor!'); };
 $('uniHome').onclick=()=>{ animUni($('uniHome'),'jump'); sndPop(); const t=pick(['Hihi, das kitzelt!','Komm, wir laufen den Pfad!','Ich liebe Rechnen! 💖','Wie weit kommen wir heute?']); setHome(t); say(t); };
